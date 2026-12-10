@@ -52,3 +52,21 @@ jobs:
       # 5. Ejecutar los tests
       - name: Tests
         run: npm test
+
+  # Job "resumen": es el ÚNICO check que exigiremos en la protección de la rama.
+  # Así podemos cambiar la matriz sin tocar las reglas de GitHub.
+  ci-ok:
+    # Espera a que terminen TODOS los jobs de la matriz "build"
+    needs: build
+    # always(): ejecutarse incluso si build falla. Sin esto, el job quedaría
+    # "skipped", y GitHub cuenta un check omitido como si hubiera pasado.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar resultado de la matriz
+        run: |
+          echo "Resultado de build: ${{ needs.build.result }}"
+          if [ "${{ needs.build.result }}" != "success" ]; then
+            echo "Algún job de la matriz falló o se canceló"
+            exit 1
+          fi

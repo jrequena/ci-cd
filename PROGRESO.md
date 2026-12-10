@@ -1,6 +1,6 @@
 # Progreso del aprendizaje CI/CD
 
-**Etapa actual:** 3 — Mejoras de CI 🔄
+**Etapa actual:** 4 — Protección de ramas 🔄
 
 ## Etapa 1 — App mínima
 **Qué hicimos**
@@ -55,8 +55,32 @@
 - `fail-fast: true` (por defecto) cancela los demás jobs al primer fallo; `false` deja terminar todos.
 
 **Mini ejercicio**
-- [ ] Añadir `"engines": { "node": ">=22.12.0" }` a `package.json`.
-- [ ] Ampliar la matriz con `os: [ubuntu-latest, windows-latest]` (¿cuántos jobs salen?).
+- [x] Añadir `"engines": { "node": ">=22.12.0" }` a `package.json`.
+- [x] Ampliar la matriz con `os: [ubuntu-latest, windows-latest]` → 2 × 3 = 6 jobs.
+
+**Errores y dudas (y aprendí)**
+- `runs-on: [ubuntu-latest, windows-latest]` NO crea dos jobs: pide UNA máquina con ambas etiquetas (no existe). Lo correcto: `os` en la matriz + `runs-on: ${{ matrix.os }}`.
+- `npm ci` solo falla si las **dependencias** de `package.json` y del lock no cuadran; cambios de metadatos (`engines`, `scripts`…) no lo rompen.
+- `engines` es informativo salvo que se active `engine-strict=true` en `.npmrc`.
+- Clave de caché = `node-cache-<SO>-x64-npm-<hash del lock>`: cambia con el SO o con el lock (no con la versión de Node). Caché sin uso 7 días → se borra.
+
+## Etapa 4 — Protección de ramas
+**Qué hicimos**
+- Job `ci-ok` en el workflow: espera a toda la matriz (`needs: build`) y falla si algo falló. Es el único check obligatorio.
+- Ruleset en GitHub para `main`: PR obligatorio + check `ci-ok` obligatorio + bloquear force push y borrado.
+
+**Lo aprendido**
+- El CI solo avisa; la protección de ramas **impide** el merge si falla.
+- Flujo: rama → commits → push → PR → CI ✅ → merge.
+- Los checks obligatorios se eligen por **nombre de job** → con matrices conviene un job resumen.
+- Un job `skipped` cuenta como aprobado → el job resumen necesita `if: always()`.
+
+**Fallo provocado**
+- [ ] PR con un test roto → ver el merge bloqueado → arreglar en la misma rama.
+
+**Mini ejercicio**
+- [ ] Intentar `git push` directo a `main` y leer el rechazo.
+- [ ] Ver en `Settings → Rules → Insights` el historial de la regla.
 
 ## Próximas etapas
-4. Protección de ramas · 5. Docker · 6. CD · 7. Buenas prácticas · 8. Terraform y GitOps
+5. Docker · 6. CD · 7. Buenas prácticas · 8. Terraform y GitOps
