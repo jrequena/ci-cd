@@ -21,3 +21,5 @@ Principiante en CI/CD. Uso VS Code y GitHub.
 - Provoca a propósito un fallo en el pipeline al menos una vez para que aprenda a leer los logs.
 - Al final de cada etapa, dame un mini ejercicio para hacer yo solo.
 - Mantén un archivo `PROGRESO.md` con lo aprendido y la etapa actual.
+
+cambio de prueba para etapa 4
