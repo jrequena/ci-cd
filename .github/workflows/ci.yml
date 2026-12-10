@@ -1,0 +1,35 @@
+# Nombre que verás en la pestaña Actions
+name: CI
+
+# ¿Cuándo se ejecuta? En cada push y en cada pull request
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    # Máquina virtual limpia que GitHub nos presta
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Descargar el código del repo en la máquina
+      - name: Checkout del código
+        uses: actions/checkout@v7
+
+      # 2. Instalar Node.js (la misma versión mayor que usas en local)
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # 3. Instalar dependencias EXACTAS del package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+
+      # 4. Revisar estilo y errores comunes
+      - name: Lint
+        run: npm run lint
+
+      # 5. Ejecutar los tests
+      - name: Tests
+        run: npm test
