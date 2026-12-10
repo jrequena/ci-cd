@@ -1,0 +1,20 @@
+{
+  "name": "ci-cd",
+  "version": "1.0.0",
+  "description": "App mínima para aprender CI/CD con GitHub Actions",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "vitest": "^5.1.2"
+  }
+}
