@@ -11,6 +11,7 @@
     "lint": "eslint ."
   },
   "license": "MIT",
+  "engines": { "node": ">=22.12.0" },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",

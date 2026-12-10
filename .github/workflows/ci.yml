@@ -11,13 +11,14 @@ on:
 jobs:
   build:
     # Máquina virtual limpia que GitHub nos presta
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     # Matriz: GitHub crea UN JOB POR CADA valor de la lista y los ejecuta en paralelo
     strategy:
       # false = si una versión falla, las demás siguen para ver el cuadro completo
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest]
         node-version: [22, 24, 26]
 
     steps:
