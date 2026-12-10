@@ -13,6 +13,6 @@ export function dividir(a, b) {
   return a / b;
 }
 
-exports function multiplicar(a, b) {
+export function multiplicar(a, b) {
   return a * b;
 }
