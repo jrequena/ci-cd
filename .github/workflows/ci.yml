@@ -1,9 +1,11 @@
 # Nombre que verás en la pestaña Actions
 name: CI
 
-# ¿Cuándo se ejecuta? En cada push y en cada pull request
+# ¿Cuándo se ejecuta? En cada push solo la rama main y en cada pull request todas las ramas
 on:
   push:
+    branches:
+      - main
   pull_request:
 
 jobs:
@@ -21,6 +23,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+
+      # 2.1 Verificar la versión de Node.js instalada
+      - name: Verificar versión de Node.js
+        run: |
+          node -v
+          npm -v
 
       # 3. Instalar dependencias EXACTAS del package-lock.json
       - name: Instalar dependencias
