@@ -13,16 +13,26 @@ jobs:
     # Máquina virtual limpia que GitHub nos presta
     runs-on: ubuntu-latest
 
+    # Matriz: GitHub crea UN JOB POR CADA valor de la lista y los ejecuta en paralelo
+    strategy:
+      # false = si una versión falla, las demás siguen para ver el cuadro completo
+      fail-fast: false
+      matrix:
+        node-version: [22, 24, 26]
+
     steps:
       # 1. Descargar el código del repo en la máquina
       - name: Checkout del código
         uses: actions/checkout@v7
 
-      # 2. Instalar Node.js (la misma versión mayor que usas en local)
-      - name: Instalar Node.js
+      # 2. Instalar Node.js con la versión que toca en este job de la matriz
+      - name: Instalar Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
+          # Guarda la caché de npm (~/.npm) entre ejecuciones.
+          # La clave depende del package-lock.json: si cambia, se crea una caché nueva.
+          cache: npm
 
       # 2.1 Verificar la versión de Node.js instalada
       - name: Verificar versión de Node.js

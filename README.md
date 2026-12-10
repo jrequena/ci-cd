@@ -1,3 +1,5 @@
+[![CI](https://github.com/jrequena/ci-cd/actions/workflows/ci.yml/badge.svg)](https://github.com/jrequena/ci-cd/actions/workflows/ci.yml)
+
 # Objetivo
 Quiero aprender CI/CD de forma práctica usando este repositorio, VS Code y GitHub Actions. Actúa como mi tutor: avanza paso a paso, explica el porqué de cada cosa y espera mi confirmación antes de pasar a la siguiente etapa. Responde en español.
 

@@ -1,6 +1,6 @@
 # Progreso del aprendizaje CI/CD
 
-**Etapa actual:** 2 — CI básico 🔄
+**Etapa actual:** 3 — Mejoras de CI 🔄
 
 ## Etapa 1 — App mínima
 **Qué hicimos**
@@ -30,11 +30,33 @@
 - Si un step falla (exit code ≠ 0), los siguientes no se ejecutan y el run queda en rojo ❌.
 
 **Fallo provocado**
-- [ ] Romper un test, hacer push, leer el log en Actions y arreglarlo.
+- [x] Romper un test, hacer push, leer el log en Actions y arreglarlo.
+- [x] (Extra) Error de sintaxis YAML a propósito: el run falla sin ejecutar ningún step.
 
 **Mini ejercicio**
-- [ ] Añadir un step que imprima las versiones de Node y npm.
-- [ ] Hacer que el workflow solo corra con push a `main` (y en todos los PR).
+- [x] Añadir un step que imprima las versiones de Node y npm.
+- [x] Hacer que el workflow solo corra con push a `main` (y en todos los PR).
+
+**Errores que cometí (y aprendí)**
+- Dos `run:` en un mismo step → YAML no permite claves repetidas. Solución: `run: |` (bloque multilínea).
+- `branches: [all]` → filtra por una rama llamada "all". Para todas: no poner filtro (o `'**'`).
+- En `pull_request`, `branches` es la rama **destino** del PR.
+
+## Etapa 3 — Mejoras de CI
+**Qué hicimos**
+- **Caché** de npm con `cache: npm` en `setup-node`.
+- **Matriz** de versiones: Node 22, 24 y 26 (las LTS soportadas por Vitest) en paralelo, con `fail-fast: false`.
+- **Badge** de estado al inicio del README.
+
+**Lo aprendido**
+- La caché guarda `~/.npm` (los paquetes descargados), no `node_modules`. Su clave es el hash de `package-lock.json`.
+- `${{ ... }}` = expresión de GitHub Actions; `matrix.node-version` toma el valor del job actual.
+- Una matriz multiplica los jobs: 3 versiones = 3 jobs en paralelo.
+- `fail-fast: true` (por defecto) cancela los demás jobs al primer fallo; `false` deja terminar todos.
+
+**Mini ejercicio**
+- [ ] Añadir `"engines": { "node": ">=22.12.0" }` a `package.json`.
+- [ ] Ampliar la matriz con `os: [ubuntu-latest, windows-latest]` (¿cuántos jobs salen?).
 
 ## Próximas etapas
-3. Mejoras de CI · 4. Protección de ramas · 5. Docker · 6. CD · 7. Buenas prácticas · 8. Terraform y GitOps
+4. Protección de ramas · 5. Docker · 6. CD · 7. Buenas prácticas · 8. Terraform y GitOps
