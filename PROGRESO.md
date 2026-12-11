@@ -1,6 +1,6 @@
 # Progreso del aprendizaje CI/CD
 
-**Etapa actual:** 4 — Protección de ramas 🔄
+**Etapa actual:** 5 — Docker 🔄
 
 ## Etapa 1 — App mínima
 **Qué hicimos**
@@ -76,11 +76,30 @@
 - Un job `skipped` cuenta como aprobado → el job resumen necesita `if: always()`.
 
 **Fallo provocado**
-- [ ] PR con un test roto → ver el merge bloqueado → arreglar en la misma rama.
+- [x] PR con un test roto → ver el merge bloqueado → arreglar en la misma rama (PR #1).
 
 **Mini ejercicio**
-- [ ] Intentar `git push` directo a `main` y leer el rechazo.
-- [ ] Ver en `Settings → Rules → Insights` el historial de la regla.
+- [x] Intentar `git push` directo a `main` y leer el rechazo (subido luego por PR #2).
+- [x] Ver en `Settings → Rules → Insights` el historial de la regla.
+
+## Etapa 5 — Docker
+**Qué hicimos**
+- La app pasa a ser una API HTTP (`src/server.js`): `/health`, `/sumar`, `/restar`, `/multiplicar`, `/dividir` con `?a=&b=`. Puerto por variable `PORT`.
+- Tests del servidor (`tests/server.test.js`) levantándolo en un puerto libre (puerto 0).
+- `Dockerfile` (node:24-alpine, solo deps de producción, usuario no root, HEALTHCHECK) y `.dockerignore`.
+- Job `docker`: en PR solo construye; en push a `main` publica en `ghcr.io/jrequena/ci-cd` con tags `latest` y `sha-xxxxxxx`.
+- `ci-ok` ahora espera a `build` y `docker`.
+
+**Lo aprendido**
+- Imagen = plantilla inmutable; contenedor = imagen en ejecución.
+- Orden de capas: copiar `package*.json` → `npm ci` → copiar código, para aprovechar la caché de Docker.
+- `GITHUB_TOKEN` es automático; con `permissions: packages: write` puede publicar en ghcr.io sin crear secretos.
+- Etiqueta por SHA = trazabilidad (sé qué commit hay en cada imagen) y permite hacer rollback.
+- Construir en PR (sin publicar) detecta un Dockerfile roto antes del merge.
+
+**Mini ejercicio**
+- [ ] Ejecutar la imagen local en el puerto 8080 usando la variable `PORT`.
+- [ ] Descargar la imagen publicada desde ghcr.io y ejecutarla.
 
 ## Próximas etapas
-5. Docker · 6. CD · 7. Buenas prácticas · 8. Terraform y GitOps
+6. CD · 7. Buenas prácticas · 8. Terraform y GitOps
