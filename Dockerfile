@@ -16,7 +16,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # 3) Ahora sí, copiar el código de la app
-COPY src ./src
+COPY ssrc ./src
 
 # Seguridad: no ejecutar como root. La imagen oficial trae el usuario "node"
 USER node
