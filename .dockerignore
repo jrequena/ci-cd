@@ -1,0 +1,8 @@
+# Lo que NO se envía a Docker al construir (más rápido y sin secretos)
+node_modules
+.git
+.github
+tests
+coverage
+.env
+*.md
