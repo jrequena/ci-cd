@@ -1,6 +1,6 @@
 # Progreso del aprendizaje CI/CD
 
-**Etapa actual:** 5 — Docker 🔄
+**Etapa actual:** 6 — CD con staging y producción 🔄
 
 ## Etapa 1 — App mínima
 **Qué hicimos**
@@ -98,8 +98,36 @@
 - Construir en PR (sin publicar) detecta un Dockerfile roto antes del merge.
 
 **Mini ejercicio**
-- [ ] Ejecutar la imagen local en el puerto 8080 usando la variable `PORT`.
-- [ ] Descargar la imagen publicada desde ghcr.io y ejecutarla.
+- [x] Ejecutar la imagen local en el puerto 8080 usando la variable `PORT`.
+- [x] Descargar la imagen publicada desde ghcr.io y ejecutarla.
+
+**Errores y dudas (y aprendí)**
+- `-p HOST:CONTENEDOR`: los dos lados son independientes (el 8080 de mi PC ya lo usaba WordPress → `-p 8081:8080`).
+- Bug del HEALTHCHECK con puerto 3000 fijo → contenedor "unhealthy" con `PORT=8080`. Solución: usar `$PORT`. Lección: un valor, un solo sitio.
+- En producción no se construye: se descarga (`docker pull`) la imagen que publicó el CI.
+
+## Etapa 6 — CD con staging y producción
+**Qué hicimos**
+- `/health` devuelve también `version` (el SHA del commit, grabado en la imagen con `--build-arg APP_VERSION`).
+- Imagen etiquetada también con el SHA completo (`type=sha,format=long`).
+- `scripts/deploy.sh`: llama al deploy hook de Render con `imgURL` (imagen exacta) y espera a que `/health` muestre la versión nueva (smoke test).
+- Jobs `deploy-staging` (automático tras merge) → `deploy-production` (con aprobación manual), con `environment` y `concurrency`.
+- Render: 2 servicios gratuitos desde imagen existente (`calculadora-staging`, `calculadora-prod`).
+- GitHub Environments `staging` y `production`: secreto `RENDER_DEPLOY_HOOK` + variable `APP_URL` en cada uno.
+
+**Lo aprendido**
+- CI = verificar; CD = entregar/desplegar automáticamente lo verificado.
+- Staging = copia de producción para probar antes. Se despliega la MISMA imagen en ambos (build once, deploy many).
+- Environments: mismos nombres de secretos con valores distintos por ambiente; reglas de protección (aprobación).
+- Secreto (oculto en logs) vs variable (visible, no sensible).
+- Smoke test: comprobación mínima tras desplegar; verificar la **versión** evita creer que funciona cuando sigue la vieja.
+
+**Fallo provocado**
+- [ ] Desplegar sin el secreto en staging → leer el error del script.
+
+**Mini ejercicio**
+- [ ] Rechazar una vez el despliegue a producción y ver qué queda en cada ambiente.
+- [ ] Añadir un endpoint `/version` (con su test) y seguirlo de staging a producción.
 
 ## Próximas etapas
-6. CD · 7. Buenas prácticas · 8. Terraform y GitOps
+7. Buenas prácticas · 8. Terraform y GitOps
