@@ -83,7 +83,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # Genera nombre y etiquetas de la imagen:
-      #   ghcr.io/<usuario>/<repo>:latest  y  :sha-<commit corto>
+      #   :latest, :sha-<commit corto> (para humanos) y :sha-<commit completo> (para el CD)
       - name: Generar etiquetas de la imagen
         id: meta
         uses: docker/metadata-action@v6
@@ -92,6 +92,7 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha
+            type=sha,format=long
 
       - name: Construir (y publicar si es main)
         uses: docker/build-push-action@v7
@@ -100,6 +101,9 @@ jobs:
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # Graba el commit dentro de la imagen (lo lee /health)
+          build-args: |
+            APP_VERSION=${{ github.sha }}
           # Caché de capas Docker guardada en GitHub Actions
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -123,3 +127,54 @@ jobs:
               exit 1
             fi
           done
+
+  # ───────────────────────── CD ─────────────────────────
+  # Solo tras un merge a main (nunca en PR) y solo si la imagen se publicó.
+
+  deploy-staging:
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # El "environment" da acceso a SUS secretos/variables y registra el historial de despliegues
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    # Nunca dos despliegues a la vez en el mismo ambiente (el segundo espera)
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v7
+
+      - name: Desplegar en Render y verificar
+        run: ./scripts/deploy.sh
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          APP_URL: ${{ vars.APP_URL }}
+          IMAGE: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          VERSION: ${{ github.sha }}
+
+  deploy-production:
+    # Solo si staging se desplegó y verificó bien
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    # El ambiente "production" exige aprobación manual (se configura en GitHub)
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v7
+
+      # MISMA imagen que se probó en staging: no se reconstruye nada
+      - name: Desplegar en Render y verificar
+        run: ./scripts/deploy.sh
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          APP_URL: ${{ vars.APP_URL }}
+          IMAGE: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          VERSION: ${{ github.sha }}

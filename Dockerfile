@@ -7,6 +7,10 @@ ENV NODE_ENV=production
 # Puerto por defecto. Se puede cambiar al arrancar: docker run -e PORT=8080 ...
 ENV PORT=3000
 
+# Versión de la app (el SHA del commit). La pasa el CI con --build-arg; en local queda "dev"
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+
 # Carpeta de trabajo dentro del contenedor
 WORKDIR /app
 

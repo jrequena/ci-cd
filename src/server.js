@@ -13,8 +13,9 @@ export function crearServidor() {
     };
 
     // Endpoint de salud: lo usan Docker y los servicios de despliegue para saber si la app está viva
+    // También devuelve la versión (commit) desplegada: así el pipeline sabe si ya está en línea
     if (url.pathname === '/health') {
-      return responder(200, { status: 'ok' });
+      return responder(200, { status: 'ok', version: process.env.APP_VERSION || 'dev' });
     }
 
     // /sumar?a=2&b=3, /dividir?a=9&b=3, ...

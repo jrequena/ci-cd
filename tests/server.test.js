@@ -19,7 +19,7 @@ describe('servidor HTTP', () => {
   it('responde ok en /health', async () => {
     const res = await fetch(`${base}/health`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: 'ok' });
+    expect(await res.json()).toMatchObject({ status: 'ok', version: expect.any(String) });
   });
 
   it('suma vía /sumar?a=2&b=3', async () => {
