@@ -4,6 +4,9 @@ FROM node:24-alpine
 # Modo producción: algunas librerías se optimizan con esta variable
 ENV NODE_ENV=production
 
+# Puerto por defecto. Se puede cambiar al arrancar: docker run -e PORT=8080 ...
+ENV PORT=3000
+
 # Carpeta de trabajo dentro del contenedor
 WORKDIR /app
 
@@ -24,8 +27,9 @@ USER node
 # Documenta el puerto en el que escucha la app
 EXPOSE 3000
 
-# Docker comprueba cada 30 s si la app responde (usa el endpoint /health)
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:3000/health || exit 1
+# Docker comprueba cada 30 s si la app responde (usa el endpoint /health).
+# Usa $PORT (no 3000 fijo) para que siga funcionando si cambias el puerto.
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:$PORT/health || exit 1
 
 # Comando que se ejecuta al arrancar el contenedor
 CMD ["node", "src/index.js"]
