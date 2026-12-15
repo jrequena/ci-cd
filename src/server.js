@@ -18,6 +18,11 @@ export function crearServidor() {
       return responder(200, { status: 'ok', version: process.env.APP_VERSION || 'dev' });
     }
 
+    // Devuelve la versión (commit) desplegada: así el pipeline sabe si ya está en línea
+    if (url.pathname === '/version') {
+      return responder(200, { version: process.env.APP_VERSION || 'dev' });
+    }
+
     // /sumar?a=2&b=3, /dividir?a=9&b=3, ...
     const operacion = operaciones[url.pathname.slice(1)];
     if (!operacion) {
