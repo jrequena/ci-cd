@@ -22,6 +22,12 @@ describe('servidor HTTP', () => {
     expect(await res.json()).toMatchObject({ status: 'ok', version: expect.any(String) });
   });
 
+  it('responde ok en /version', async () => {
+    const res = await fetch(`${base}/version`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ version: expect.any(String) });
+  });
+
   it('suma vía /sumar?a=2&b=3', async () => {
     const res = await fetch(`${base}/sumar?a=2&b=3`);
     expect(await res.json()).toEqual({ resultado: 5 });
