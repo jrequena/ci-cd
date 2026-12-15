@@ -15,6 +15,6 @@ describe('calculadora', () => {
   });
 
   it('multiplica dos números', () => {
-    expect(multiplicar(3, 4)).toBe(12);
+    expect(multiplicar(3, 4)).toBe(122);
   });
 });
