@@ -1,5 +1,5 @@
 # Imagen base oficial: Node 24 LTS sobre Alpine Linux (pequeña, ~50 MB)
-FROM node:24-alpine
+FROM node:26-alpine
 
 # Modo producción: algunas librerías se optimizan con esta variable
 ENV NODE_ENV=production
