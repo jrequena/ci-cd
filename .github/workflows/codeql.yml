@@ -1,0 +1,34 @@
+# CodeQL: análisis estático de seguridad. Lee el código buscando patrones
+# peligrosos (inyecciones, XSS, rutas manipulables...) sin ejecutarlo.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Además, una vez por semana (lunes 06:00 UTC): las reglas de CodeQL se actualizan
+  # y pueden encontrar problemas nuevos en código que no ha cambiado.
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # para publicar resultados en Security → Code scanning
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v7
+
+      - name: Inicializar CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          # JavaScript/TypeScript y también los propios workflows de GitHub Actions
+          languages: javascript-typescript, actions
+
+      - name: Analizar
+        uses: github/codeql-action/analyze@v4

@@ -1,6 +1,6 @@
 # Progreso del aprendizaje CI/CD
 
-**Etapa actual:** 6 — CD con staging y producción 🔄
+**Etapa actual:** 7 — Buenas prácticas 🔄
 
 ## Etapa 1 — App mínima
 **Qué hicimos**
@@ -123,11 +123,36 @@
 - Smoke test: comprobación mínima tras desplegar; verificar la **versión** evita creer que funciona cuando sigue la vieja.
 
 **Fallo provocado**
-- [ ] Desplegar sin el secreto en staging → leer el error del script.
+- [x] Desplegar sin el secreto en staging → leer el error del script.
 
 **Mini ejercicio**
-- [ ] Rechazar una vez el despliegue a producción y ver qué queda en cada ambiente.
-- [ ] Añadir un endpoint `/version` (con su test) y seguirlo de staging a producción.
+- [x] Rechazar una vez el despliegue a producción y ver qué queda en cada ambiente.
+- [x] Añadir un endpoint `/version` (con su test) y seguirlo de staging a producción.
+
+**Resultado:** staging y producción en línea (`calculadora-staging` / `calculadora-prod` en Render).
+
+## Etapa 7 — Buenas prácticas
+**Qué hicimos**
+- **Secretos / mínimo privilegio:** `permissions: contents: read` global en los workflows; cada job pide solo lo que necesita. Secret scanning + push protection activados en GitHub.
+- **Dependabot** (`.github/dependabot.yml`): PRs semanales para npm, GitHub Actions y la imagen base de Docker.
+- **CodeQL** (`.github/workflows/codeql.yml`): análisis de seguridad en push, PR y cada lunes.
+- **Releases SemVer** (`.github/workflows/release.yml`): al publicar `vX.Y.Z`, la imagen `sha-<commit>` ya probada recibe las etiquetas `X.Y.Z`, `X.Y` y `X` (sin reconstruir).
+- **Rollback** (`.github/workflows/rollback.yml`): manual, elige ambiente + tag o SHA; verifica que la imagen existe y reutiliza `deploy.sh`.
+
+**Lo aprendido**
+- SemVer: MAYOR (rompe compatibilidad) . MENOR (función nueva compatible) . PARCHE (corrección).
+- Conventional Commits (`feat:`, `fix:`, `chore:`…) indican qué número subir.
+- Un secreto en Git queda en el historial aunque se borre → hay que **rotarlo** (generar uno nuevo).
+- Los workflows de PRs de Dependabot y de forks no reciben secretos.
+- Rollback rápido = volver a desplegar una imagen anterior (inmutable), no revertir y reconstruir.
+- CodeQL "default setup" y un `codeql.yml` propio no pueden convivir: o uno u otro.
+
+**Fallo provocado**
+- [ ] Rollback a una versión sin imagen (`742c88f`) → leer el error.
+
+**Mini ejercicio**
+- [ ] Publicar la release `v1.0.0` y comprobar las etiquetas en Packages.
+- [ ] Añadir una función nueva (`feat:`), publicar `v1.1.0`, hacer rollback de producción a `v1.0.0` y volver a `v1.1.0`.
 
 ## Próximas etapas
-7. Buenas prácticas · 8. Terraform y GitOps
+8. Terraform y GitOps

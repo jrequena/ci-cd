@@ -1,0 +1,31 @@
+# Dependabot revisa cada semana si hay versiones nuevas (o con vulnerabilidades)
+# y abre un PR por cada actualización. El CI de ese PR dirá si es seguro aceptarla.
+version: 2
+updates:
+  # Paquetes de npm (package.json / package-lock.json)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Agrupa las devDependencies en un solo PR para no recibir uno por paquete
+    groups:
+      herramientas-dev:
+        dependency-type: development
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Acciones usadas en los workflows (actions/checkout@v7, docker/..., etc.)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(ci)"
+
+  # Imagen base del Dockerfile (node:24-alpine)
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(docker)"
