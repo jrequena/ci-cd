@@ -8,6 +8,11 @@ on:
       - main
   pull_request:
 
+# Mínimo privilegio: por defecto el GITHUB_TOKEN solo puede LEER el repo.
+# Los jobs que necesitan más (docker → packages: write) lo piden explícitamente.
+permissions:
+  contents: read
+
 jobs:
   build:
     # Máquina virtual limpia que GitHub nos presta

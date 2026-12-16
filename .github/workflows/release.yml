@@ -1,0 +1,52 @@
+# Al publicar una Release (p. ej. v1.2.0) NO se reconstruye nada:
+# se toma la imagen ya probada de ese commit (sha-<commit>) y se le añaden
+# etiquetas semánticas: 1.2.0, 1.2 y 1.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  etiquetar-imagen:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Validar que la etiqueta sigue SemVer (vMAYOR.MENOR.PARCHE)
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "❌ '$TAG' no es SemVer. Usa por ejemplo v1.2.0"
+            exit 1
+          fi
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login en GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # La imagen sha-<commit> debe existir: el CI la publicó al hacer merge a main
+      - name: Añadir etiquetas SemVer a la imagen existente
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          IMAGEN: ghcr.io/${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          VERSION="${TAG#v}"            # v1.2.0 → 1.2.0
+          MENOR="${VERSION%.*}"         # 1.2.0  → 1.2
+          MAYOR="${VERSION%%.*}"        # 1.2.0  → 1
+          echo "Etiquetando $IMAGEN:sha-$SHA como $VERSION, $MENOR y $MAYOR"
+          docker buildx imagetools create \
+            -t "$IMAGEN:$VERSION" -t "$IMAGEN:$MENOR" -t "$IMAGEN:$MAYOR" \
+            "$IMAGEN:sha-$SHA"

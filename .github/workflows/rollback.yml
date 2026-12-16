@@ -1,0 +1,68 @@
+# Rollback (o despliegue manual): vuelve a desplegar una versión ANTERIOR
+# que ya existe en ghcr.io. Se lanza a mano desde Actions → Rollback → Run workflow.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Ambiente a restaurar"
+        type: choice
+        options: [staging, production]
+        required: true
+      version:
+        description: "Versión a desplegar: tag de release (v1.0.0) o SHA de commit"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    # Mismo environment que el CD: mismos secretos y, en production, misma aprobación
+    environment:
+      name: ${{ inputs.ambiente }}
+      url: ${{ vars.APP_URL }}
+    # Comparte el grupo con el CD: nunca un rollback y un deploy a la vez
+    concurrency:
+      group: deploy-${{ inputs.ambiente }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout del código (con historial y tags)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Convierte "v1.0.0" o un SHA corto en el SHA completo del commit
+      - name: Resolver la versión a un commit
+        id: resolver
+        env:
+          VERSION_PEDIDA: ${{ inputs.version }}
+        run: |
+          if ! SHA=$(git rev-parse --verify --quiet "${VERSION_PEDIDA}^{commit}"); then
+            echo "❌ '${VERSION_PEDIDA}' no es un tag ni un commit de este repo"
+            exit 1
+          fi
+          echo "'${VERSION_PEDIDA}' → commit ${SHA}"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar que la imagen existe en ghcr.io
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}:sha-${{ steps.resolver.outputs.sha }}
+        run: |
+          if ! docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "❌ No existe la imagen $IMAGE"
+            echo "   (solo hay imágenes de commits que pasaron por main desde la etapa 6)"
+            exit 1
+          fi
+          echo "✅ Imagen encontrada: $IMAGE"
+
+      - name: Desplegar y verificar
+        run: ./scripts/deploy.sh
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          APP_URL: ${{ vars.APP_URL }}
+          IMAGE: ghcr.io/${{ github.repository }}:sha-${{ steps.resolver.outputs.sha }}
+          VERSION: ${{ steps.resolver.outputs.sha }}
